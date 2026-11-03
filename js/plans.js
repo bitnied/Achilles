@@ -1,6 +1,7 @@
 // plans.js — lista de planos, detalhe do plano e montador de treinos personalizados.
 import { h, clear, modal, toast, confirmDialog } from './ui.js';
 import * as store from './store.js';
+import { pickExercises } from './picker.js';
 import { showInstructions, seriesPadrao, tempoPadrao, usaMinutos, isCardioEx } from './workout.js';
 
 const uid = () => 'custom-' + Math.random().toString(36).slice(2, 8);
@@ -134,7 +135,7 @@ function renderDay(ctx, plan, day, di, rerender) {
       plan.dias.length > 1 ? h('button', { class: 'icon-btn', text: '🗑', onClick: () => { plan.dias.splice(di, 1); rerender(); } }) : null,
     ]),
     exHost,
-    h('button', { class: 'btn ghost sm', text: '+ Exercício', onClick: () => pickExercise(ctx, (exId) => {
+    h('button', { class: 'btn ghost sm', text: '+ Exercício', onClick: () => pickExercises(ctx, (exId) => {
       const ex = ctx.exercise(exId); const timed = ex?.tipo === 'tempo';
       day.exercicios.push({ exerciseId: exId, series: seriesPadrao(ex), repsAlvo: timed ? 1 : 12, pesoAlvo: 0,
         descansoSeg: ex?.descansoPadraoSeg || 60, porTempo: timed, tempoSeg: timed ? tempoPadrao(ex) : undefined });
@@ -168,33 +169,4 @@ function renderBuilderEx(ctx, day, pe, ei, rerender) {
       num('desc.(s)', () => pe.descansoSeg || 60, (v) => pe.descansoSeg = v, 15),
     ]),
   ]);
-}
-
-function pickExercise(ctx, onPick) {
-  const all = [...ctx.data.exercises.values()];
-  const grupos = {};
-  for (const ex of all) for (const g of (ex.grupos || ['outros'])) (grupos[g] = grupos[g] || []).push(ex);
-  const body = h('div', { class: 'picker' });
-  const search = h('input', { class: 'text-input', placeholder: 'Buscar exercício...' });
-  const listEl = h('div', { class: 'picker-list' });
-  const draw = (term = '') => {
-    clear(listEl);
-    const seen = new Set();
-    for (const [g, exs] of Object.entries(grupos)) {
-      const matches = exs.filter((e) => e.nome.toLowerCase().includes(term.toLowerCase()) && !seen.has(e.id));
-      if (!matches.length) continue;
-      listEl.appendChild(h('div', { class: 'picker-group', text: g }));
-      for (const e of matches) {
-        seen.add(e.id);
-        listEl.appendChild(h('button', { class: 'picker-item', onClick: () => { close(); onPick(e.id); } }, [
-          h('span', { text: e.nome }),
-          h('span', { class: 'muted tiny', text: e.tipo === 'tempo' ? 'tempo' : (e.equipamento || []).join(', ') }),
-        ]));
-      }
-    }
-  };
-  search.addEventListener('input', () => draw(search.value));
-  draw();
-  body.appendChild(search); body.appendChild(listEl);
-  const close = modal('Adicionar exercício', body);
 }

@@ -339,3 +339,12 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
 .week-day.today { outline: 2px solid var(--accent); outline-offset: -2px; }
 .week-day.future { opacity: 0.45; }
 .week-legend { margin-bottom: 8px; }
+
+/* Seletor de exercícios com filtros */
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 8px; -webkit-overflow-scrolling: touch; }
+.chip-row .chip { white-space: nowrap; flex: none; padding: 6px 12px; }
+.picker .label-accent { margin-top: 8px; }
+.picker-count { margin: 4px 0; }
+.picker-item.sel { border-color: var(--accent); background: rgba(255,255,255,0.04); }
+.picker-item:disabled { opacity: 0.45; }
+.pick-mark { color: var(--accent); font-weight: 700; font-size: 0.8rem; white-space: nowrap; margin-left: 8px; }

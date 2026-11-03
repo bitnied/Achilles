@@ -1,6 +1,7 @@
 // recommend.js — "Treino do dia": pergunta tempo + modalidade e sugere um treino
 // considerando o histórico (variedade/recuperação) e o objetivo/foco de cada pessoa.
-import { h, toast } from './ui.js';
+import { h, clear, toast } from './ui.js';
+import { pickExercises } from './picker.js';
 import * as store from './store.js';
 import { buildItem, applyTimeBudget, estimateStrengthSec, availableEquip, usableExercise, seriesPadrao, tempoPadrao } from './workout.js';
 import { repRangeFromObjetivo } from './progression.js';
@@ -350,17 +351,45 @@ export function renderStart(view, ctx) {
     { id: 'so_musc', nome: 'Só musculação', desc: 'Foco total em força/hipertrofia' },
     { id: 'so_cardio', nome: 'Só cardio', desc: 'Caminhada, bike ou corrida pelo tempo escolhido' },
     { id: 'sem_aparelhos', nome: '🤸 Sem aparelhos', desc: 'Sem academia: treino completo só com o peso do corpo (agachamento, flexão, prancha e cardio em casa)' },
+    { id: 'escolher', nome: '🎯 Escolher exercícios', desc: 'Você monta o treino: filtra por equipamento ou grupo muscular e marca os exercícios que quer fazer' },
     { id: 'livre', nome: '📝 Livre', desc: 'Você treinou por conta própria: informe os dados do Apple Watch (nome, duração, calorias, batimentos)' },
   ];
   const modBox = h('div', { class: 'mod-list' });
+  // Treino personalizado: o usuário escolhe os exercícios (com filtros de equipamento e grupo).
+  const escolhidos = [];
+  const escolhaLista = h('div', { class: 'ex-mini-list' });
+  const drawEscolha = () => {
+    clear(escolhaLista);
+    escolhidos.forEach((id, i) => {
+      const ex = ctx.exercise(id);
+      escolhaLista.appendChild(h('div', { class: 'ex-mini row between center' }, [
+        h('div', {}, [h('span', { text: ex?.nome || id }), h('div', { class: 'muted tiny', text: (ex?.grupos || []).join(', ') })]),
+        h('div', { class: 'row gap' }, [
+          i > 0 ? h('button', { class: 'icon-btn', text: '↑', 'aria-label': 'Subir', onClick: () => { escolhidos.splice(i - 1, 0, escolhidos.splice(i, 1)[0]); drawEscolha(); } }) : null,
+          h('button', { class: 'icon-btn', text: '✕', 'aria-label': 'Remover', onClick: () => { escolhidos.splice(i, 1); drawEscolha(); } }),
+        ]),
+      ]));
+    });
+    if (!escolhidos.length) escolhaLista.appendChild(h('p', { class: 'muted tiny', text: 'Nenhum exercício escolhido ainda.' }));
+  };
+  const escolhaCard = h('div', { class: 'card' }, [
+    h('div', { class: 'tiny label-accent', text: 'Seus exercícios' }),
+    escolhaLista,
+    h('button', { class: 'btn ghost sm', text: '+ Adicionar exercícios', onClick: () => pickExercises(ctx, (ids) => {
+      ids.forEach((id) => { if (!escolhidos.includes(id)) escolhidos.push(id); }); drawEscolha();
+    }, { multi: true, titulo: 'Escolher exercícios', excluir: escolhidos }) }),
+  ]);
+  escolhaCard.hidden = true;
   let extrasCard = null, geraBtn = null;
   const drawMod = () => {
     [...modBox.children].forEach((c) => c.classList.toggle('sel', c.dataset.id === state.modalidade));
     const livre = state.modalidade === 'livre';
-    tempoCard.hidden = livre;
+    const escolher = state.modalidade === 'escolher';
+    tempoCard.hidden = livre || escolher;
+    escolhaCard.hidden = !escolher;
     // Extras (barra, kettlebell, bike...) pedem equipamento: não se aplicam sem aparelhos nem no treino livre.
-    if (extrasCard) extrasCard.hidden = livre || state.modalidade === 'sem_aparelhos';
-    if (geraBtn) geraBtn.textContent = livre ? '📝 Registrar treino livre' : '⚡ Gerar treino do dia';
+    if (extrasCard) extrasCard.hidden = livre || escolher || state.modalidade === 'sem_aparelhos';
+    if (geraBtn) geraBtn.textContent = livre ? '📝 Registrar treino livre' : escolher ? '▶ Iniciar meu treino' : '⚡ Gerar treino do dia';
   };
   mods.forEach((m) => modBox.appendChild(h('button', { class: 'mod-item', dataset: { id: m.id }, onClick: () => {
     state.modalidade = m.id;
@@ -373,6 +402,9 @@ export function renderStart(view, ctx) {
     h('div', { class: 'tiny label-accent', text: '2 · O que você quer treinar?' }),
     modBox,
   ]));
+
+  view.appendChild(escolhaCard);
+  drawEscolha();
 
   // 3) Incluir hoje (marque o que NÃO pode faltar)
   const extras = extrasDisponiveis(ctx);
@@ -397,6 +429,18 @@ export function renderStart(view, ctx) {
 
   geraBtn = h('button', { class: 'btn primary block big', text: '⚡ Gerar treino do dia', onClick: () => {
       if (state.modalidade === 'livre') { ctx.navigate('#/livre'); return; }
+      if (state.modalidade === 'escolher') {
+        if (!escolhidos.length) { toast('Escolha ao menos um exercício.'); return; }
+        const itens = escolhidos.map((id) => {
+          const e = ctx.exercise(id); const timed = e?.tipo === 'tempo';
+          return buildItem(ctx, { exerciseId: id, series: seriesPadrao(e), repsAlvo: timed ? 1 : undefined,
+            descansoSeg: e?.descansoPadraoSeg || 60, porTempo: timed, tempoSeg: timed ? tempoPadrao(e) : undefined });
+        });
+        store.setCurrent(ctx.userId, { planId: 'sugerido', planNome: 'Treino personalizado', dayIdx: 0,
+          diaNome: 'Meu treino', iniciadoEm: Date.now(), itens });
+        ctx.navigate('#/workout/sugerido/0');
+        return;
+      }
       const session = recommendDay(ctx, state);
       if (!session.itens.length) { toast('Não consegui montar um treino com o que está disponível.'); return; }
       store.setCurrent(ctx.userId, session);

@@ -1,6 +1,6 @@
 // service-worker.js — cache do app (offline) + dados sempre atualizados.
 // Bump a versão ao alterar arquivos do app para forçar atualização do cache.
-const VERSION = '1.18.0';
+const VERSION = '1.19.0';
 const CORE = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const CORE = [
   'js/workout.js',
   'js/history.js',
   'js/plans.js',
+  'js/picker.js',
   'js/progression.js',
   'js/motivation.js',
   'js/version.js',

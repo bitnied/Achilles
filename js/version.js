@@ -4,9 +4,16 @@
 // NUMERAÇÃO: sobe a casa decimal (1.9 -> 1.10 -> 1.11 ...). O primeiro número só muda se o
 // app virar outra coisa (reescrita grande) — não pule para 2.0 a cada rodada de ajustes.
 
-export const APP_VERSION = '1.18';
+export const APP_VERSION = '1.19';
 
 export const CHANGELOG = [
+  {
+    v: '1.19', data: '2026-11-03', titulo: 'Escolha seus exercícios e busca com filtros',
+    itens: [
+      'Treino do dia ganhou "🎯 Escolher exercícios": você marca os exercícios que quer, ordena e inicia o treino na hora, sem montar um plano.',
+      'A busca de exercícios agora tem filtros por equipamento e por grupo muscular, ignora acentos e mostra o grupo e o equipamento de cada um. Vale também em Treinos > + Criar.',
+    ],
+  },
   {
     v: '1.18', data: '2026-10-10', titulo: 'Sem aparelhos e Treino livre',
     itens: [
