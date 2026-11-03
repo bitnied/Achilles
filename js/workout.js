@@ -3,6 +3,7 @@
 // check em cada série (as séries viram bolhas). Exercício concluído colapsa, para a tela
 // ficar curta. Sem cronômetro de sessão (quem conta o tempo é o Apple Watch).
 import { h, clear, modal, toast, ding, beep, vibrate, fmtTime, fmtKg, todayISO, confirmDialog, alertDialog } from './ui.js';
+import { pickExercises } from './picker.js';
 import * as store from './store.js';
 import { suggestNext, cargaInicial } from './progression.js';
 import { mensagemFinal } from './motivation.js';
@@ -539,50 +540,18 @@ function substituteExercise(ctx, session, idx, cbs) {
     applyTimeBudget(session); cbs.persist(); cbs.rerender();
   };
 
-  const search = h('input', { class: 'text-input', placeholder: 'Buscar qualquer exercício...' });
-  const listEl = h('div', { class: 'picker-list' });
-  const draw = (term = '') => {
-    clear(listEl);
-    const t = term.toLowerCase();
-    const filt = all.filter((e) => e.nome.toLowerCase().includes(t));
-    let hEq = false, hOut = false;
-    filt.forEach((e) => {
-      const eq = eqIds.has(e.id);
-      if (eq && !hEq) { listEl.appendChild(h('div', { class: 'picker-group', text: `✅ Equivalentes (${((cur && cur.grupos) || []).join(', ')})` })); hEq = true; }
-      if (!eq && !hOut) { listEl.appendChild(h('div', { class: 'picker-group', text: 'Outros exercícios' })); hOut = true; }
-      listEl.appendChild(h('button', { class: 'picker-item', onClick: () => { close(); doSwap(e); } }, [
-        h('span', {}, [h('span', { text: e.nome }), eq ? h('span', { class: 'badge', text: 'equivalente' }) : null]),
-        h('span', { class: 'muted tiny', text: (e.equipamento || []).join(', ') }),
-      ]));
-    });
-    if (!filt.length) listEl.appendChild(h('p', { class: 'muted tiny', text: 'Nada encontrado.' }));
-  };
-  search.addEventListener('input', () => draw(search.value));
-  draw();
-  const close = modal('Substituir exercício', h('div', { class: 'picker' }, [
-    h('p', { class: 'muted tiny', text: `Trocar "${item.nome}". Os equivalentes (mesmo grupo muscular) aparecem primeiro, mas você pode escolher qualquer exercício.` }),
-    search, listEl,
-  ]));
+  pickExercises(ctx, (id) => doSwap(ctx.exercise(id)), { titulo: 'Substituir exercício', pool: all, destacar: eqIds,
+    aviso: `Trocar "${item.nome}". Os equivalentes (mesmo grupo muscular) aparecem primeiro, mas você pode escolher qualquer exercício.` });
 }
 
 function addExerciseToSession(ctx, session, cbs) {
   const avail = availableEquip(ctx);
   const all = [...ctx.data.exercises.values()].filter((e) => usableExercise(e, avail));
-  const search = h('input', { class: 'text-input', placeholder: 'Buscar exercício...' });
-  const listEl = h('div', { class: 'picker-list' });
-  const draw = (term = '') => {
-    clear(listEl);
-    all.filter((e) => e.nome.toLowerCase().includes(term.toLowerCase())).forEach((e) => listEl.appendChild(
-      h('button', { class: 'picker-item', onClick: () => {
-        close();
-        const timed = e.tipo === 'tempo';
-        session.itens.push(buildItem(ctx, { exerciseId: e.id, series: seriesPadrao(e), repsAlvo: timed ? 1 : 12, pesoAlvo: 0, descansoSeg: e.descansoPadraoSeg, porTempo: timed, tempoSeg: tempoPadrao(e) }));
-        applyTimeBudget(session); cbs.persist(); cbs.rerender();
-      } }, [h('span', { text: e.nome }), h('span', { class: 'muted tiny', text: (e.grupos || []).join(', ') })])));
-  };
-  search.addEventListener('input', () => draw(search.value));
-  draw();
-  const close = modal('Adicionar exercício', h('div', { class: 'picker' }, [search, listEl]));
+  pickExercises(ctx, (id) => {
+    const e = ctx.exercise(id); const timed = e.tipo === 'tempo';
+    session.itens.push(buildItem(ctx, { exerciseId: e.id, series: seriesPadrao(e), repsAlvo: timed ? 1 : 12, pesoAlvo: 0, descansoSeg: e.descansoPadraoSeg, porTempo: timed, tempoSeg: tempoPadrao(e) }));
+    applyTimeBudget(session); cbs.persist(); cbs.rerender();
+  }, { pool: all, excluir: session.itens.map((i) => i.exerciseId) });
 }
 
 // ---- Timer de descanso (barra flutuante) ----

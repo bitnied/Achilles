@@ -10,10 +10,11 @@ function nomeEquip(ctx, id) {
 }
 
 // opts.multi: permite marcar vários e confirma no rodapé. onPick recebe um id (único) ou uma lista de ids (multi).
+// opts.pool: lista de exercícios permitidos; opts.destacar: Set de ids "equivalentes" (vêm primeiro, com selo); opts.aviso: texto no topo.
 // opts.excluir: ids que já estão no treino (aparecem marcados e desativados).
 export function pickExercises(ctx, onPick, opts = {}) {
-  const { multi = false, titulo = 'Adicionar exercício', excluir = [] } = opts;
-  const all = [...ctx.data.exercises.values()];
+  const { multi = false, titulo = 'Adicionar exercício', excluir = [], pool = null, destacar = null, aviso = null } = opts;
+  const all = pool || [...ctx.data.exercises.values()];
   const chosen = new Set();
   const f = { term: '', equip: null, grupo: null };
 
@@ -51,7 +52,7 @@ export function pickExercises(ctx, onPick, opts = {}) {
     const filt = all.filter((e) => (!t || norm(e.nome).includes(t))
       && (!f.equip || (e.equipamento || []).includes(f.equip))
       && (!f.grupo || (e.grupos || []).includes(f.grupo)))
-      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+      .sort((a, b) => (destacar ? (destacar.has(b.id) ? 1 : 0) - (destacar.has(a.id) ? 1 : 0) : 0) || a.nome.localeCompare(b.nome, 'pt'));
     counter.textContent = `${filt.length} exercício${filt.length === 1 ? '' : 's'}`;
     if (!filt.length) listEl.appendChild(h('p', { class: 'muted tiny', text: 'Nada encontrado. Tente limpar um filtro.' }));
     for (const e of filt) {
@@ -65,6 +66,7 @@ export function pickExercises(ctx, onPick, opts = {}) {
       } }, [
         h('span', {}, [
           h('span', { text: e.nome }),
+          destacar && destacar.has(e.id) ? h('span', { class: 'badge', text: 'equivalente' }) : null,
           h('div', { class: 'muted tiny', text: [(e.grupos || []).join(', '), e.tipo === 'tempo' ? 'tempo' : (e.equipamento || []).map((q) => nomeEquip(ctx, q)).join(', ')].filter(Boolean).join(' · ') }),
         ]),
         h('span', { class: 'pick-mark', text: ja ? 'no treino' : (sel ? '✓' : '') }),
@@ -79,6 +81,7 @@ export function pickExercises(ctx, onPick, opts = {}) {
   draw();
 
   const body = h('div', { class: 'picker' }, [
+    aviso ? h('p', { class: 'muted tiny', text: aviso }) : null,
     search,
     h('div', { class: 'tiny label-accent', text: 'Equipamento' }), equipBox,
     h('div', { class: 'tiny label-accent', text: 'Grupo muscular' }), grupoBox,

@@ -11,7 +11,7 @@ export const CHANGELOG = [
     v: '1.19', data: '2026-11-03', titulo: 'Escolha seus exercícios e busca com filtros',
     itens: [
       'Treino do dia ganhou "🎯 Escolher exercícios": você marca os exercícios que quer, ordena e inicia o treino na hora, sem montar um plano.',
-      'A busca de exercícios agora tem filtros por equipamento e por grupo muscular, ignora acentos e mostra o grupo e o equipamento de cada um. Vale também em Treinos > + Criar.',
+      'A busca de exercícios agora tem filtros por equipamento e por grupo muscular, ignora acentos e mostra o grupo e o equipamento de cada um. Vale também em Treinos > + Criar e ao trocar ou adicionar um exercício durante o treino.',
     ],
   },
   {
