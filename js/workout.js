@@ -437,7 +437,8 @@ function renderExerciseCard(ctx, session, item, idx, cbs) {
       }
     });
     bolhas.appendChild(h('button', { class: 'serie-add', text: '+', 'aria-label': 'Adicionar série', onClick: () => {
-      item.series.push({ peso: item.pesoAlvo, reps: item.repsAlvo, repsAlvo: item.repsAlvo, tempoSeg: item.tempoAlvo, distanciaKm: 0, feito: false, esforco: null });
+      const p = item.series[0] || {};
+      item.series.push({ peso: p.peso != null ? p.peso : item.pesoAlvo, reps: p.reps || item.repsAlvo, repsAlvo: p.reps || item.repsAlvo, tempoSeg: p.tempoSeg || item.tempoAlvo, distanciaKm: 0, feito: false, esforco: null });
       cbs.persist(); cbs.updateProgress(); redraw();
     } }));
     if (item.series.length > 1) {

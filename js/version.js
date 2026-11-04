@@ -12,6 +12,7 @@ export const CHANGELOG = [
     itens: [
       'Treino do dia ganhou "🎯 Escolher exercícios": você marca os exercícios que quer, ordena e inicia o treino na hora, sem montar um plano.',
       'Treino do dia ganhou "🕘 Registrar treino já feito": escolha o dia (atalhos Hoje, Ontem e Anteontem) e marque vários exercícios de uma vez com os filtros.',
+      'As séries seguem a primeira: ao registrar um treino, mudar kg ou reps da série 1 atualiza as outras (as que você já ajustou ficam como estão), e "+ série" copia a primeira. Vale também no modo treino.',
       'A busca de exercícios agora tem filtros por equipamento e por grupo muscular, ignora acentos e mostra o grupo e o equipamento de cada um. Vale também em Treinos > + Criar e ao trocar ou adicionar um exercício durante o treino.',
     ],
   },

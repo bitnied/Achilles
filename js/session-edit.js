@@ -160,6 +160,19 @@ function renderItem(ctx, sess, it, idx, rerender) {
     inp.addEventListener('change', () => set(+inp.value || 0));
     return inp;
   };
+  // As séries seguem a primeira: mexer na série 1 atualiza as outras que você ainda não ajustou.
+  const propaga = (si, s, campo) => {
+    s['_t_' + campo] = true;
+    if (si !== 0) return;
+    it.series.slice(1).forEach((o) => { if (!o['_t_' + campo]) { o[campo] = s[campo]; if (campo === 'reps') o.repsAlvo = s[campo]; } });
+    box.querySelectorAll('.set-row').forEach((row, i) => {
+      if (i === 0) return;
+      const ins = row.querySelectorAll('input.mini-num');
+      const o = it.series[i];
+      if (ins[0] && campo === 'peso' && !o['_t_peso']) ins[0].value = o.peso;
+      if (ins[1] && campo === 'reps' && !o['_t_reps']) ins[1].value = o.reps;
+    });
+  };
   it.series.forEach((s, si) => {
     box.appendChild(h('div', { class: 'set-row' }, [
       h('div', { class: 'set-n', text: si + 1 }),
@@ -172,8 +185,8 @@ function renderItem(ctx, sess, it, idx, rerender) {
            ex.permiteDistancia ? h('label', { class: 'mini-field' }, [h('span', { class: 'flabel', text: 'km (opc.)' }),
              num(() => s.distanciaKm || 0, (v) => s.distanciaKm = v, 0.1)]) : null]
         : [
-            h('label', { class: 'mini-field' }, [h('span', { class: 'flabel', text: 'kg' }), num(() => s.peso, (v) => s.peso = v)]),
-            h('label', { class: 'mini-field' }, [h('span', { class: 'flabel', text: 'reps' }), num(() => s.reps, (v) => { s.reps = v; s.repsAlvo = v; })]),
+            h('label', { class: 'mini-field' }, [h('span', { class: 'flabel', text: 'kg' }), num(() => s.peso, (v) => { s.peso = v; propaga(si, s, 'peso'); })]),
+            h('label', { class: 'mini-field' }, [h('span', { class: 'flabel', text: 'reps' }), num(() => s.reps, (v) => { s.reps = v; s.repsAlvo = v; propaga(si, s, 'reps'); })]),
           ]),
       h('button', { class: 'icon-btn', text: '✕', 'aria-label': 'Remover série', onClick: () => { it.series.splice(si, 1); if (!it.series.length) it.series.push(mkSet(it.timed, tPad)); rerender(); } }),
     ]));
@@ -184,6 +197,10 @@ function renderItem(ctx, sess, it, idx, rerender) {
       h('button', { class: 'icon-btn', text: '🗑', 'aria-label': 'Remover exercício', onClick: () => { sess.itens.splice(idx, 1); rerender(); } }),
     ]),
     box,
-    h('button', { class: 'btn ghost sm', text: it.cardio ? '+ bloco' : '+ série', onClick: () => { it.series.push(mkSet(it.timed, tPad)); rerender(); } }),
+    h('button', { class: 'btn ghost sm', text: it.cardio ? '+ bloco' : '+ série', onClick: () => {
+      const n = mkSet(it.timed, tPad), p = it.series[0];
+      if (p) { n.peso = p.peso; n.reps = p.reps; n.repsAlvo = p.repsAlvo; n.tempoSeg = p.tempoSeg; n.distanciaKm = p.distanciaKm; }
+      it.series.push(n); rerender();
+    } }),
   ]);
 }
