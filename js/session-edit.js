@@ -1,5 +1,6 @@
 // session-edit.js — registrar um treino já feito e editar/excluir sessões do histórico.
 import { h, clear, modal, toast, todayISO, confirmDialog } from './ui.js';
+import { pickExercises } from './picker.js';
 import * as store from './store.js';
 import { availableEquip, usableExercise, isCardioEx, usaMinutos, seriesPadrao, tempoPadrao } from './workout.js';
 
@@ -36,7 +37,10 @@ export function renderRegister(view, ctx, sessionId) {
   view.appendChild(h('h2', { text: editing ? 'Editar treino' : 'Registrar treino feito' }));
   view.appendChild(h('p', { class: 'muted tiny', text: 'Anote um treino que você já fez (data, exercícios, séries). Fica no histórico e conta para os recordes e a progressão. No cardio, o campo principal é o TEMPO (minutos) e a distância é opcional. Se você registrou distância antes, pode corrigir aqui.' }));
 
-  const dataInput = h('input', { class: 'text-input', type: 'date', value: sess.data });
+  const dataInput = h('input', { class: 'text-input', type: 'date', value: sess.data, max: todayISO() });
+  const diasAtras = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE'); };
+  const atalhos = h('div', { class: 'chip-row' }, [['Hoje', 0], ['Ontem', 1], ['Anteontem', 2]].map(([rot, n]) =>
+    h('button', { class: 'chip', text: rot, onClick: () => { dataInput.value = diasAtras(n); } })));
   const nomeInput = h('input', { class: 'text-input', value: sess.planNome || '', placeholder: 'Nome (ex.: Treino A, Corrida)' });
   const minInput = h('input', { class: 'text-input', type: 'number', min: 0, value: sess.duracaoSeg ? Math.round(sess.duracaoSeg / 60) : '', placeholder: 'opcional' });
   // Quando o treino é só tempo (caminhada, bike, corrida), a duração É o tempo dos blocos:
@@ -44,7 +48,7 @@ export function renderRegister(view, ctx, sessionId) {
   const durRow = h('label', { class: 'field-col' }, [h('span', { class: 'flabel', text: 'Duração (min), opcional' }), minInput]);
   const durAuto = h('div', { class: 'muted tiny' });
   view.appendChild(h('div', { class: 'card' }, [
-    h('label', { class: 'field-col' }, [h('span', { class: 'flabel', text: 'Data' }), dataInput]),
+    h('label', { class: 'field-col' }, [h('span', { class: 'flabel', text: 'Data em que treinou' }), dataInput]), atalhos,
     h('label', { class: 'field-col' }, [h('span', { class: 'flabel', text: 'Nome do treino' }), nomeInput]),
     durRow, durAuto,
   ]));
@@ -61,7 +65,12 @@ export function renderRegister(view, ctx, sessionId) {
   drawItens();
   view.appendChild(itensHost);
 
-  view.appendChild(h('button', { class: 'btn ghost block', text: '+ Exercício', onClick: () => pickExercise(ctx, (ex) => { sess.itens.push(newItem(ex)); drawItens(); }) }));
+  view.appendChild(h('button', { class: 'btn ghost block', text: '+ Exercício', onClick: () => {
+    const avail = availableEquip(ctx);
+    pickExercises(ctx, (ids) => { ids.forEach((id) => sess.itens.push(newItem(ctx.exercise(id)))); drawItens(); },
+      { multi: true, titulo: 'Exercícios que você fez', excluir: sess.itens.map((i) => i.exerciseId),
+        pool: [...ctx.data.exercises.values()].filter((e) => usableExercise(e, avail)) });
+  } }));
 
   view.appendChild(h('div', { class: 'workout-footer' }, [
     h('button', { class: 'btn primary block big', text: 'Salvar no histórico', onClick: () => {
@@ -177,21 +186,4 @@ function renderItem(ctx, sess, it, idx, rerender) {
     box,
     h('button', { class: 'btn ghost sm', text: it.cardio ? '+ bloco' : '+ série', onClick: () => { it.series.push(mkSet(it.timed, tPad)); rerender(); } }),
   ]);
-}
-
-function pickExercise(ctx, onPick) {
-  const avail = availableEquip(ctx);
-  const all = [...ctx.data.exercises.values()].filter((e) => usableExercise(e, avail));
-  const search = h('input', { class: 'text-input', placeholder: 'Buscar exercício...' });
-  const listEl = h('div', { class: 'picker-list' });
-  const draw = (term = '') => {
-    clear(listEl);
-    all.filter((e) => e.nome.toLowerCase().includes(term.toLowerCase())).forEach((e) => listEl.appendChild(
-      h('button', { class: 'picker-item', onClick: () => { close(); onPick(e); } }, [
-        h('span', { text: e.nome }), h('span', { class: 'muted tiny', text: (e.grupos || []).join(', ') }),
-      ])));
-  };
-  search.addEventListener('input', () => draw(search.value));
-  draw();
-  const close = modal('Adicionar exercício', h('div', { class: 'picker' }, [search, listEl]));
 }

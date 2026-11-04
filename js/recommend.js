@@ -352,6 +352,7 @@ export function renderStart(view, ctx) {
     { id: 'so_cardio', nome: 'Só cardio', desc: 'Caminhada, bike ou corrida pelo tempo escolhido' },
     { id: 'sem_aparelhos', nome: '🤸 Sem aparelhos', desc: 'Sem academia: treino completo só com o peso do corpo (agachamento, flexão, prancha e cardio em casa)' },
     { id: 'escolher', nome: '🎯 Escolher exercícios', desc: 'Você monta o treino: filtra por equipamento ou grupo muscular e marca os exercícios que quer fazer' },
+    { id: 'passado', nome: '🕘 Registrar treino já feito', desc: 'Treinou em outro dia e não anotou? Escolha a data e os exercícios, e ele entra no histórico, nos recordes e na meta da semana' },
     { id: 'livre', nome: '📝 Livre', desc: 'Você treinou por conta própria: informe os dados do Apple Watch (nome, duração, calorias, batimentos)' },
   ];
   const modBox = h('div', { class: 'mod-list' });
@@ -383,13 +384,14 @@ export function renderStart(view, ctx) {
   let extrasCard = null, geraBtn = null;
   const drawMod = () => {
     [...modBox.children].forEach((c) => c.classList.toggle('sel', c.dataset.id === state.modalidade));
-    const livre = state.modalidade === 'livre';
+    const passado = state.modalidade === 'passado';
+    const livre = state.modalidade === 'livre' || passado;
     const escolher = state.modalidade === 'escolher';
     tempoCard.hidden = livre || escolher;
     escolhaCard.hidden = !escolher;
     // Extras (barra, kettlebell, bike...) pedem equipamento: não se aplicam sem aparelhos nem no treino livre.
     if (extrasCard) extrasCard.hidden = livre || escolher || state.modalidade === 'sem_aparelhos';
-    if (geraBtn) geraBtn.textContent = livre ? '📝 Registrar treino livre' : escolher ? '▶ Iniciar meu treino' : '⚡ Gerar treino do dia';
+    if (geraBtn) geraBtn.textContent = passado ? '🕘 Registrar treino feito' : livre ? '📝 Registrar treino livre' : escolher ? '▶ Iniciar meu treino' : '⚡ Gerar treino do dia';
   };
   mods.forEach((m) => modBox.appendChild(h('button', { class: 'mod-item', dataset: { id: m.id }, onClick: () => {
     state.modalidade = m.id;
@@ -428,6 +430,7 @@ export function renderStart(view, ctx) {
   }
 
   geraBtn = h('button', { class: 'btn primary block big', text: '⚡ Gerar treino do dia', onClick: () => {
+      if (state.modalidade === 'passado') { ctx.navigate('#/register'); return; }
       if (state.modalidade === 'livre') { ctx.navigate('#/livre'); return; }
       if (state.modalidade === 'escolher') {
         if (!escolhidos.length) { toast('Escolha ao menos um exercício.'); return; }
