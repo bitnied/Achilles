@@ -2015,6 +2015,45 @@
       "metrica": "tempo",
       "fcZona": "vigoroso",
       "soSemAparelhos": true
+    },
+    {
+      "id": "triceps-polia",
+      "nome": "Tríceps na Polia (pulley / pushdown)",
+      "grupos": [
+        "tríceps"
+      ],
+      "equipamento": [
+        "estacao"
+      ],
+      "tipo": "reps",
+      "descansoPadraoSeg": 60,
+      "incrementoKg": 2.5,
+      "instrucoes": {
+        "resumo": "De pé de frente para a polia alta, empurrar a barra, a corda ou o V-bar para baixo, só com os antebraços. Trabalha o tríceps.",
+        "passos": [
+          "Fique de pé de frente para a polia alta, pés na largura do quadril e joelhos levemente flexionados.",
+          "Segure a barra, a corda ou o V-bar com os cotovelos colados ao tronco e as mãos na altura do peito.",
+          "Empurre para baixo estendendo os cotovelos até os braços ficarem retos, apertando o tríceps.",
+          "Suba devagar até os antebraços ficarem quase paralelos ao chão, sem tirar os cotovelos do lugar."
+        ],
+        "dicas": [
+          "Só os antebraços se movem; os cotovelos ficam parados junto ao corpo.",
+          "Com a corda, abra as mãos no final do movimento para contrair mais o tríceps.",
+          "Controle a subida, sem deixar o peso puxar seus braços."
+        ],
+        "errosComuns": [
+          "Abrir ou levantar os cotovelos.",
+          "Inclinar o tronco e usar o peso do corpo para empurrar.",
+          "Usar carga alta demais e perder a amplitude."
+        ]
+      },
+      "cargaInicial": {
+        "fator": 0.2,
+        "max": 30,
+        "min": 5,
+        "unidade": "maquina"
+      },
+      "videoBusca": "tríceps polia pushdown execução correta"
     }
   ]
 }

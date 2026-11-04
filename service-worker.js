@@ -81,6 +81,7 @@ const ILUSTRACOES = [
   'assets/exercises/supino-reto-barra.svg',
   'assets/exercises/terra-romeno-halteres.svg',
   'assets/exercises/triceps-frances-halter.svg',
+  'assets/exercises/triceps-polia.svg',
   'assets/exercises/voador-maquina.svg',
   // </ilustracoes>
 ];

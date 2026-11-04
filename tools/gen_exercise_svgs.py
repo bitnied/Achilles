@@ -115,6 +115,18 @@ def P_triceps(P):
     return [], [], held
 
 
+def P_pushdown(P):
+    """Polia alta à frente: cabo desce até a barra/corda seguida pelas mãos."""
+    s = P.s
+    w = P.p('wrist_near')
+    col_x = w[0] + 22 * s
+    pul = (col_x - 6 * s, P.top + 24)
+    behind = D.post(col_x, P.top + 22, P.gy, w=8 * s)
+    behind += [D.line((col_x, P.top + 24), pul, C['frame'], 5 * s), D.circ(pul, 5 * s, C['frame'])]
+    behind += D.cable(pul, w)
+    return behind, [], [D.circ(w, 4.2 * s, C['equip'])]
+
+
 def P_kettlebell(P):
     w = D.mid(P.p('wrist_near'), P.p('wrist_far'))
     e = D.mid(P.p('elbow_near'), P.p('elbow_far'))
@@ -479,6 +491,11 @@ EX = {
         B=seated(lean=-12, arms={'near': (-15, 147, 55, 16)}),
         anchor=dict(j='hip', y=48), prop=P_pulldown, trace=['wrist_near'],
         trace_front=['elbow_near', 'elbow_far']),
+    'triceps-polia': dict(
+        labels={'side': ('Cotovelos colados, mãos na altura do peito', 'Antebraços estendem para baixo')},
+        A=stand(arms={'near': (4, 118), 'far': (2, 114)}),
+        B=stand(arms={'near': (4, 6), 'far': (2, 4)}),
+        prop=P_pushdown, trace=['wrist_near'], fixed=['toe_near', 'elbow_near']),
     'remada-curvada-halteres': dict(
         labels={'side': ('Braços estendidos', 'Cotovelos para trás')},
         A=stand(lean=50, legs={'near': (28, 6, 94), 'far': (26, 4, 92)},
