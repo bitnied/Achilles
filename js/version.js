@@ -4,9 +4,15 @@
 // NUMERAÇÃO: sobe a casa decimal (1.9 -> 1.10 -> 1.11 ...). O primeiro número só muda se o
 // app virar outra coisa (reescrita grande) — não pule para 2.0 a cada rodada de ajustes.
 
-export const APP_VERSION = '1.19';
+export const APP_VERSION = '1.20';
 
 export const CHANGELOG = [
+  {
+    v: '1.20', data: '2026-11-17', titulo: 'Importar dados do perfil sem perder preferências',
+    itens: [
+      'Config > Importar agora mescla o perfil campo a campo: dá para importar só peso, altura, nascimento e FC de repouso (de um arquivo gerado fora do app) sem apagar as preferências que você já tinha salvo no aparelho.',
+    ],
+  },
   {
     v: '1.19', data: '2026-11-03', titulo: 'Escolha seus exercícios e busca com filtros',
     itens: [

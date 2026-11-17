@@ -33,3 +33,6 @@ achilles-backup-*.json
 # Config local do Claude Code (servidor de preview / permissões da máquina)
 .claude/launch.json
 .claude/settings.local.json
+
+# Exames médicos: ficam no projeto privado ../Saude, nunca neste repositório público.
+Exames/

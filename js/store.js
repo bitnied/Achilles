@@ -151,6 +151,12 @@ export function importAll(dump, { substituir = false } = {}) {
       const merged = [...byId.values()].sort((a, b) => (a.data < b.data ? -1 : 1));
       write(key, merged);
       historyMerged = true;
+    } else if (!substituir && key.includes(':perfil:')) {
+      // Perfil: mescla campo a campo (o que chega vence), sem apagar as preferências que já
+      // estavam salvas no aparelho. Permite importar só peso/FC de repouso de um arquivo externo.
+      let incoming;
+      try { incoming = JSON.parse(val); } catch (_) { incoming = null; }
+      if (incoming && typeof incoming === 'object') write(key, { ...(read(key, null) || {}), ...incoming });
     } else {
       try { localStorage.setItem(key, val); } catch (_) {}
     }

@@ -104,7 +104,15 @@ O usuário tem conta no GitHub, ainda **sem repositório**. Passos (ver `README.
 As fichas clínicas (pasta `Fichas Clinicas/`) contêm dados sensíveis (medicações, saúde mental,
 histórico familiar). Elas estão no `.gitignore` e **nunca** devem ir para o repositório público nem
 para treinos publicados. Para o app e o gerador, use apenas `data/perfis.json` (objetivo, foco,
-duração, considerações de execução — sem dados clínicos). Se quiser versionar a ficha, use um
+duração, considerações de execução — sem dados clínicos). O prontuário completo do Tiago (exames,
+medicamentos, metas de saúde) fica no projeto privado `../Saude/`; a pasta `Exames/` foi movida
+para lá e está no `.gitignore` daqui.
+
+**Antes de criar ou ajustar treino, plano ou perfil do Tiago, leia** `../Saude/00_estado_atual.md`,
+`../Saude/perfil/05_exercicio.md` e `../Saude/ponte_achilles/LEIA-ME.md`. Use o que está lá para
+decidir, mas grave em `data/perfis.json` **só a orientação de execução**, sem nome de condição,
+remédio, exame, peso ou nascimento (esses entram no aparelho pelo arquivo de importação gerado em
+`../Saude/ponte_achilles/`). Backups do app (`Backups/`) são a via de volta: o Saúde lê deles. Se quiser versionar a ficha, use um
 repositório **privado**. Nada aqui é aconselhamento médico: recomende avaliação profissional.
 
 ## Modelo de dados
