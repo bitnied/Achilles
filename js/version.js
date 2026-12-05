@@ -4,9 +4,13 @@
 // NUMERAÇÃO: sobe a casa decimal (1.9 -> 1.10 -> 1.11 ...). O primeiro número só muda se o
 // app virar outra coisa (reescrita grande) — não pule para 2.0 a cada rodada de ajustes.
 
-export const APP_VERSION = '1.19';
+export const APP_VERSION = '1.21';
 
 export const CHANGELOG = [
+  {
+    v: '1.21', data: '2026-12-05', titulo: 'Favorito da academia',
+    itens: ['Abra Treinos para iniciar o novo plano. Você pode retirar exercícios da sessão e repetir o plano inteiro outro dia.'],
+  },
   {
     v: '1.19', data: '2026-11-03', titulo: 'Escolha seus exercícios e busca com filtros',
     itens: [
