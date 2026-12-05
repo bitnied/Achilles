@@ -1,0 +1,61 @@
+{
+  "id": "favorito-academia",
+  "nome": "Favorito da academia",
+  "descricao": "Inicie o treino e use a lixeira para retirar os exercícios que vai pular hoje. O plano completo volta na próxima sessão.",
+  "dias": [
+    {
+      "nome": "Academia",
+      "exercicios": [
+        {
+          "exerciseId": "supino-reto-barra",
+          "series": 3,
+          "repsAlvo": 12,
+          "pesoAlvo": 0,
+          "descansoSeg": 120
+        },
+        {
+          "exerciseId": "puxada-alta-maquina",
+          "series": 3,
+          "repsAlvo": 12,
+          "pesoAlvo": 0,
+          "descansoSeg": 90
+        },
+        {
+          "exerciseId": "afundo-halteres",
+          "series": 3,
+          "repsAlvo": 12,
+          "pesoAlvo": 0,
+          "descansoSeg": 90
+        },
+        {
+          "exerciseId": "elevacao-lateral",
+          "series": 3,
+          "repsAlvo": 12,
+          "pesoAlvo": 0,
+          "descansoSeg": 60
+        },
+        {
+          "exerciseId": "abdominal-crunch",
+          "series": 3,
+          "repsAlvo": 12,
+          "pesoAlvo": 0,
+          "descansoSeg": 45
+        },
+        {
+          "exerciseId": "cadeira-extensora",
+          "series": 3,
+          "repsAlvo": 12,
+          "pesoAlvo": 0,
+          "descansoSeg": 75
+        },
+        {
+          "exerciseId": "panturrilha-livre",
+          "series": 3,
+          "repsAlvo": 12,
+          "pesoAlvo": 0,
+          "descansoSeg": 45
+        }
+      ]
+    }
+  ]
+}
