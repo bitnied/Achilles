@@ -1,0 +1,36 @@
+{
+  "id": "favorito-caminhada-corrida",
+  "nome": "Caminhada e corrida",
+  "descricao": "Inicie o treino e use a lixeira para retirar o que não vai fazer hoje. O plano completo volta na próxima sessão.",
+  "dias": [
+    {
+      "nome": "Cardio",
+      "exercicios": [
+        {
+          "exerciseId": "caminhada-rua",
+          "series": 1,
+          "tempoSeg": 1200,
+          "descansoSeg": 0
+        },
+        {
+          "exerciseId": "caminhada-esteira",
+          "series": 1,
+          "tempoSeg": 1200,
+          "descansoSeg": 0
+        },
+        {
+          "exerciseId": "corrida-rua",
+          "series": 1,
+          "tempoSeg": 900,
+          "descansoSeg": 0
+        },
+        {
+          "exerciseId": "corrida-esteira",
+          "series": 1,
+          "tempoSeg": 900,
+          "descansoSeg": 0
+        }
+      ]
+    }
+  ]
+}

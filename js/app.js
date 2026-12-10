@@ -11,6 +11,7 @@ import { renderPerfilHome, renderObjetivo } from './perfil.js';
 import { dicaDoDia, semanasNaMeta, treinosNaSemana, volumeSemanal, totalTreinos, sessoesDaSemana } from './motivation.js';
 import { caloriasSessao, volumeDidatico } from './metrics.js';
 import { APP_VERSION, CHANGELOG } from './version.js';
+import * as cloud from './cloud.js';
 
 const App = { data: null, userId: null, user: null };
 
@@ -44,8 +45,11 @@ const view = () => document.getElementById('view');
 async function init() {
   const settings = store.getSettings();
   setFeedback(settings);
+  view().innerHTML = '<div class="empty"><p class="muted">Carregando seus treinos...</p></div>';
   try {
-    App.data = await loadAppData();
+    // No artefato do Claude, os treinos vêm do banco antes da primeira tela.
+    [App.data] = await Promise.all([loadAppData(), cloud.initCloud().catch(() => null)]);
+    setFeedback(store.getSettings());
   } catch (e) {
     view().innerHTML = `<div class="empty"><p class="lead">Erro ao carregar os dados.</p><p class="muted">${e.message}</p></div>`;
     return;
@@ -399,18 +403,50 @@ function settings(v) {
 
   // Backup / Sincronização
   const last = store.getLastBackup();
+  const nuvem = cloud.getEstado();
+  if (nuvem.modo !== 'local') v.appendChild(cardNuvem(nuvem));
   v.appendChild(h('div', { class: 'card' }, [
     h('h3', { text: 'Backup e sincronização' }),
-    h('p', { class: 'muted tiny', text: 'Seus dados ficam salvos neste aparelho. Atualizações do app NÃO apagam o histórico. Para levar para outro celular (ou deixar o Claude ler e sugerir evolução), exporte um backup e salve na pasta do iCloud do projeto.' }),
-    last ? h('p', { class: 'tiny', text: `Último backup: ${fmtDateBR(last.slice(0, 10))}` }) : h('p', { class: 'tiny warn', text: '⚠️ Você ainda não fez backup.' }),
+    nuvem.modo === 'local'
+      ? h('p', { class: 'muted tiny', text: 'Seus dados ficam salvos neste aparelho. Atualizações do app NÃO apagam o histórico. Para levar para outro celular (ou deixar o Claude ler e sugerir evolução), exporte um backup e salve na pasta do iCloud do projeto.' })
+      : h('p', { class: 'muted tiny', text: 'Importar um backup antigo (do app no GitHub Pages) junta os treinos dele aos da nuvem, sem duplicar.' }),
+    nuvem.modo !== 'local' ? null : last ? h('p', { class: 'tiny', text: `Último backup: ${fmtDateBR(last.slice(0, 10))}` }) : h('p', { class: 'tiny warn', text: '⚠️ Você ainda não fez backup.' }),
     h('div', { class: 'row gap wrap' }, [
-      h('button', { class: 'btn primary', text: '⬇ Exportar backup', onClick: exportBackup }),
+      nuvem.modo === 'local' ? h('button', { class: 'btn primary', text: '⬇ Exportar backup', onClick: exportBackup }) : null,
       h('button', { class: 'btn ghost', text: '⬆ Importar backup', onClick: importBackup }),
     ]),
     h('button', { class: 'btn ghost block', text: '📋 Copiar histórico (p/ o Claude)', onClick: copyHistory }),
   ]));
 
-  v.appendChild(h('p', { class: 'muted tiny center', text: 'Achilles · webapp de musculação · dados locais no navegador' }));
+  v.appendChild(h('p', { class: 'muted tiny center', text: nuvem.modo === 'local' ? 'Achilles · webapp de musculação · dados locais no navegador' : 'Achilles · artefato do Claude · treinos salvos na nuvem do Claude' }));
+}
+
+const horaBR = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'ainda não');
+
+function cardNuvem(e) {
+  const linhas = [
+    h('h3', { text: '☁️ Nuvem e pastas do projeto' }),
+    e.modo === 'nuvem'
+      ? h('p', { class: 'tiny', text: 'Cada treino é salvo no banco do artefato e aparece em qualquer aparelho onde você abrir o Achilles.' })
+      : h('p', { class: 'tiny warn', text: '⚠️ Sem conexão com o banco agora. Os treinos ficam guardados neste aparelho e sobem quando a conexão voltar.' }),
+    h('p', { class: 'muted tiny', text: `Última gravação na nuvem: ${horaBR(e.ultimaGravacao)}` }),
+  ];
+  if (e.mac) {
+    const pasta = h('input', { class: 'text-input', value: cloud.getPasta(), 'aria-label': 'Pasta do projeto no Mac' });
+    pasta.addEventListener('change', () => { cloud.setPasta(pasta.value); toast('Pasta salva.'); });
+    linhas.push(
+      h('h4', { text: 'Gravação no Mac' }),
+      h('p', { class: 'tiny', text: e.mac === 'ativo' ? `✓ Ativa. Os treinos vão para Backups/atual/ do projeto assim que chegam. Última: ${horaBR(e.macUltima)}.`
+        : e.mac === 'erro' ? `⚠️ ${e.macMsg}` : 'Desligada. Ative para o app gravar os treinos nas pastas do projeto, sem IA.' }),
+      e.mac === 'ativo' && e.macMsg ? h('p', { class: 'muted tiny', text: e.macMsg }) : null,
+      h('label', { class: 'tiny muted', text: 'Pasta do projeto' }), pasta,
+      h('div', { class: 'row gap wrap' }, [
+        e.mac !== 'ativo' ? h('button', { class: 'btn primary', text: 'Ativar gravação no Mac', onClick: () => cloud.ativarMac() }) : null,
+        e.mac === 'ativo' ? h('button', { class: 'btn ghost', text: 'Gravar agora', onClick: () => cloud.gravarAgora() }) : null,
+      ]),
+    );
+  }
+  return h('div', { class: 'card' }, linhas);
 }
 
 function exportBackup() {
@@ -452,7 +488,8 @@ async function copyHistory() {
 function stat(v, l) { return h('div', { class: 'stat' }, [h('div', { class: 'stat-v', text: v }), h('div', { class: 'stat-l', text: l })]); }
 
 // Registra o service worker (PWA) e inicia.
-if ('serviceWorker' in navigator) {
+cloud.onEstado(() => { if (location.hash === '#/settings') ctx.refresh(); });
+if ('serviceWorker' in navigator && !window.claude) {
   window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(() => {}));
 }
 init();

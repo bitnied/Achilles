@@ -696,6 +696,10 @@ ALIAS = {
     'caminhada-rapida': 'caminhada',
     'caminhada-intervalada': 'caminhada',
     'flexao-diamante': 'flexao-bracos',
+    'caminhada-rua': 'caminhada',
+    'caminhada-esteira': 'caminhada',
+    'corrida-rua': 'corrida',
+    'corrida-esteira': 'corrida',
 }
 
 CONTACT_SKIP = ('head', 'neck', 'shoulder', 'hip')

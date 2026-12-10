@@ -2,6 +2,8 @@
   "descricao": "Lista de planos de treino disponíveis. Ao adicionar um novo plano em data/plans/, inclua o nome do arquivo aqui para o app carregá-lo.",
   "planos": [
     "favorito-academia.json",
+    "favorito-tenis.json",
+    "favorito-caminhada-corrida.json",
     "exemplo-full-body-a.json",
     "exemplo-full-body-b.json",
     "euroville-full-body.json"

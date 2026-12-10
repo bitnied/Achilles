@@ -1,0 +1,18 @@
+{
+  "id": "favorito-tenis",
+  "nome": "Tênis (paredão)",
+  "descricao": "Bater bola no paredão. Ajuste o tempo na tela do treino.",
+  "dias": [
+    {
+      "nome": "Paredão",
+      "exercicios": [
+        {
+          "exerciseId": "tenis-paredao",
+          "series": 1,
+          "tempoSeg": 1800,
+          "descansoSeg": 0
+        }
+      ]
+    }
+  ]
+}

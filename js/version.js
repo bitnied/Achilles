@@ -4,9 +4,30 @@
 // NUMERAÇÃO: sobe a casa decimal (1.9 -> 1.10 -> 1.11 ...). O primeiro número só muda se o
 // app virar outra coisa (reescrita grande) — não pule para 2.0 a cada rodada de ajustes.
 
-export const APP_VERSION = '1.21';
+export const APP_VERSION = '1.24';
 
 export const CHANGELOG = [
+  {
+    v: '1.24', data: '2026-12-09', titulo: 'Favorito de caminhada e corrida',
+    itens: [
+      'Plano favorito "Caminhada e corrida" na aba Treinos: caminhada na rua, caminhada na esteira, corrida na rua e corrida na esteira. Inicie e use a lixeira para tirar o que não vai fazer.',
+      'Cada um é um exercício próprio, então o histórico separa rua de esteira.',
+    ],
+  },
+  {
+    v: '1.23', data: '2026-12-09', titulo: 'Tênis no paredão',
+    itens: [
+      'Exercício novo "Tênis (paredão)", com instruções e faixa de batimentos.',
+      'Plano favorito "Tênis (paredão)" na aba Treinos, só com ele (30 min, ajustável na hora).',
+    ],
+  },
+  {
+    v: '1.22', data: '2026-12-09', titulo: 'Achilles também como artefato do Claude',
+    itens: [
+      'Aberto pelo Claude, o app salva cada treino na nuvem do Claude e mostra os mesmos dados em qualquer aparelho.',
+      'Instalado como app no Mac, ele grava os treinos nas pastas do projeto sozinho (Config > Nuvem e pastas do projeto).',
+    ],
+  },
   {
     v: '1.21', data: '2026-12-05', titulo: 'Favorito da academia',
     itens: ['Abra Treinos para iniciar o novo plano. Você pode retirar exercícios da sessão e repetir o plano inteiro outro dia.'],

@@ -1,6 +1,6 @@
 // service-worker.js — cache do app (offline) + dados sempre atualizados.
 // Bump a versão ao alterar arquivos do app para forçar atualização do cache.
-const VERSION = '1.21.1';
+const VERSION = '1.24';
 const CORE = [
   './',
   'index.html',
@@ -10,7 +10,7 @@ const CORE = [
   'js/app.js',
   'js/ui.js',
   'js/data.js',
-  'js/store.js',
+  'js/store.js', 'js/cloud.js',
   'js/workout.js',
   'js/history.js',
   'js/plans.js',
@@ -48,11 +48,15 @@ const ILUSTRACOES = [
   'assets/exercises/cadeira-extensora.svg',
   'assets/exercises/cadeirinha-parede.svg',
   'assets/exercises/caminhada.svg',
+  'assets/exercises/caminhada-esteira.svg',
   'assets/exercises/caminhada-inclinada.svg',
   'assets/exercises/caminhada-intervalada.svg',
   'assets/exercises/caminhada-rapida.svg',
+  'assets/exercises/caminhada-rua.svg',
   'assets/exercises/coice-gluteo-caneleira.svg',
   'assets/exercises/corrida.svg',
+  'assets/exercises/corrida-esteira.svg',
+  'assets/exercises/corrida-rua.svg',
   'assets/exercises/dead-bug.svg',
   'assets/exercises/desenvolvimento-ombro-halteres.svg',
   'assets/exercises/elevacao-lateral.svg',

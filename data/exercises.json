@@ -985,7 +985,7 @@
           "Finalize com 2-3 min de caminhada para desacelerar."
         ],
         "dicas": [
-          "Na pista, use tênis adequado e hidrate-se.",
+          "Use tênis adequado e hidrate-se.",
           "Aumente aos poucos: primeiro o tempo, depois o ritmo.",
           "Se cansar, alterne trote e caminhada (é ótimo para iniciantes)."
         ],
@@ -2054,6 +2054,213 @@
         "unidade": "maquina"
       },
       "videoBusca": "tríceps polia pushdown execução correta"
+    },
+    {
+      "id": "tenis-paredao",
+      "nome": "Tênis (paredão)",
+      "grupos": [
+        "cardio",
+        "ombros",
+        "core"
+      ],
+      "equipamento": [
+        "paredao-tenis"
+      ],
+      "tipo": "tempo",
+      "tempoPadraoSeg": 1800,
+      "descansoPadraoSeg": 0,
+      "incrementoKg": 0,
+      "nivel": "iniciante",
+      "impacto": "moderado",
+      "metrica": "tempo",
+      "permiteDistancia": false,
+      "fcZona": "moderado",
+      "foraDaSugestao": true,
+      "videoBusca": "treino de tênis no paredão exercícios sozinho",
+      "instrucoes": {
+        "resumo": "Bater bola sozinho no paredão: cardio intermitente que treina golpes, deslocamento e coordenação.",
+        "passos": [
+          "Aqueça 5 min com bolas leves e devagar, perto da parede.",
+          "Afaste-se até a distância de jogo e alterne forehand e backhand.",
+          "Volte à posição de base (pés afastados, joelhos dobrados) depois de cada golpe.",
+          "Faça blocos de 3 a 5 min com uma pausa curta para respirar e pegar água.",
+          "Termine com 3 min de bolas leves para desacelerar."
+        ],
+        "dicas": [
+          "Movimente os pés antes de bater: chegar bem posicionado protege ombro e cotovelo.",
+          "Gire o quadril e o tronco no golpe, em vez de bater só com o braço.",
+          "Use os batimentos do Apple Watch para controlar a intensidade."
+        ],
+        "errosComuns": [
+          "Ficar parado esperando a bola e esticar o braço para alcançar.",
+          "Apertar a raquete com força o tempo todo (cansa o antebraço).",
+          "Bater forte desde o início, sem aquecer o ombro."
+        ]
+      }
+    },
+    {
+      "id": "caminhada-rua",
+      "nome": "Caminhada na rua",
+      "grupos": [
+        "cardio",
+        "pernas"
+      ],
+      "equipamento": [
+        "pista"
+      ],
+      "tipo": "tempo",
+      "descansoPadraoSeg": 0,
+      "incrementoKg": 0,
+      "tempoPadraoSeg": 1200,
+      "nivel": "iniciante",
+      "impacto": "baixo",
+      "metrica": "tempo",
+      "permiteDistancia": true,
+      "fcZona": "leve",
+      "videoBusca": "como caminhar para emagrecer postura ritmo",
+      "instrucoes": {
+        "resumo": "Cardio de baixo impacto e o melhor ponto de partida: caminhar em ritmo contínuo, controlando a intensidade pelos batimentos.",
+        "passos": [
+          "Comece 3-5 min em ritmo leve para aquecer.",
+          "Acelere até chegar na faixa de batimentos indicada e mantenha esse ritmo.",
+          "Olhe o relógio de vez em quando: se estiver abaixo da faixa, acelere um pouco; se passou, diminua.",
+          "Termine com 2-3 min mais leve para desacelerar."
+        ],
+        "dicas": [
+          "Tronco ereto, olhar à frente, passos naturais (não exagere na passada).",
+          "Você deve conseguir conversar com frases curtas. Esse é o ritmo certo.",
+          "Na rua, prefira calçada plana e tênis com bom amortecimento."
+        ],
+        "errosComuns": [
+          "Começar rápido demais e ter que parar antes do tempo.",
+          "Andar tão devagar que os batimentos nem sobem."
+        ]
+      },
+      "foraDaSugestao": true
+    },
+    {
+      "id": "caminhada-esteira",
+      "nome": "Caminhada na esteira",
+      "grupos": [
+        "cardio",
+        "pernas"
+      ],
+      "equipamento": [
+        "esteira"
+      ],
+      "tipo": "tempo",
+      "descansoPadraoSeg": 0,
+      "incrementoKg": 0,
+      "tempoPadraoSeg": 1200,
+      "nivel": "iniciante",
+      "impacto": "baixo",
+      "metrica": "tempo",
+      "permiteDistancia": true,
+      "fcZona": "leve",
+      "videoBusca": "como caminhar para emagrecer postura ritmo",
+      "instrucoes": {
+        "resumo": "Cardio de baixo impacto e o melhor ponto de partida: caminhar em ritmo contínuo, controlando a intensidade pelos batimentos.",
+        "passos": [
+          "Comece 3-5 min em ritmo leve para aquecer.",
+          "Acelere até chegar na faixa de batimentos indicada e mantenha esse ritmo.",
+          "Olhe o relógio de vez em quando: se estiver abaixo da faixa, acelere um pouco; se passou, diminua.",
+          "Termine com 2-3 min mais leve para desacelerar."
+        ],
+        "dicas": [
+          "Tronco ereto, olhar à frente, passos naturais (não exagere na passada).",
+          "Você deve conseguir conversar com frases curtas. Esse é o ritmo certo.",
+          "Na esteira, evite segurar no corrimão: atrapalha o gasto e a postura."
+        ],
+        "errosComuns": [
+          "Começar rápido demais e ter que parar antes do tempo.",
+          "Andar tão devagar que os batimentos nem sobem."
+        ]
+      },
+      "foraDaSugestao": true
+    },
+    {
+      "id": "corrida-rua",
+      "nome": "Corrida na rua",
+      "grupos": [
+        "cardio",
+        "pernas"
+      ],
+      "equipamento": [
+        "pista"
+      ],
+      "tipo": "tempo",
+      "tempoPadraoSeg": 900,
+      "descansoPadraoSeg": 0,
+      "incrementoKg": 0,
+      "instrucoes": {
+        "resumo": "Corrida contínua na esteira da academia ou na pista ao redor do condomínio. Cardio e resistência.",
+        "passos": [
+          "Comece com 3-5 min de caminhada rápida para aquecer.",
+          "Passe para um trote/corrida em ritmo confortável (dá para conversar frases curtas).",
+          "Mantenha o ritmo pelo tempo do cronômetro.",
+          "Finalize com 2-3 min de caminhada para desacelerar."
+        ],
+        "dicas": [
+          "Use tênis adequado e hidrate-se.",
+          "Aumente aos poucos: primeiro o tempo, depois o ritmo.",
+          "Se cansar, alterne trote e caminhada (é ótimo para iniciantes).",
+          "Na rua, prefira piso plano e evite descidas fortes no começo."
+        ],
+        "errosComuns": [
+          "Começar rápido demais e cansar cedo.",
+          "Pular o aquecimento.",
+          "Passadas muito longas: prefira passos curtos e cadência boa."
+        ]
+      },
+      "videoBusca": "técnica de corrida para iniciantes",
+      "nivel": "intermediario",
+      "impacto": "alto",
+      "metrica": "tempo",
+      "permiteDistancia": true,
+      "fcZona": "vigoroso",
+      "foraDaSugestao": true
+    },
+    {
+      "id": "corrida-esteira",
+      "nome": "Corrida na esteira",
+      "grupos": [
+        "cardio",
+        "pernas"
+      ],
+      "equipamento": [
+        "esteira"
+      ],
+      "tipo": "tempo",
+      "tempoPadraoSeg": 900,
+      "descansoPadraoSeg": 0,
+      "incrementoKg": 0,
+      "instrucoes": {
+        "resumo": "Corrida contínua na esteira da academia ou na pista ao redor do condomínio. Cardio e resistência.",
+        "passos": [
+          "Comece com 3-5 min de caminhada rápida para aquecer.",
+          "Passe para um trote/corrida em ritmo confortável (dá para conversar frases curtas).",
+          "Mantenha o ritmo pelo tempo do cronômetro.",
+          "Finalize com 2-3 min de caminhada para desacelerar."
+        ],
+        "dicas": [
+          "Use tênis adequado e hidrate-se.",
+          "Aumente aos poucos: primeiro o tempo, depois o ritmo.",
+          "Se cansar, alterne trote e caminhada (é ótimo para iniciantes).",
+          "Na esteira, deixe 1% de inclinação para simular o esforço da rua."
+        ],
+        "errosComuns": [
+          "Começar rápido demais e cansar cedo.",
+          "Pular o aquecimento.",
+          "Passadas muito longas: prefira passos curtos e cadência boa."
+        ]
+      },
+      "videoBusca": "técnica de corrida para iniciantes",
+      "nivel": "intermediario",
+      "impacto": "alto",
+      "metrica": "tempo",
+      "permiteDistancia": true,
+      "fcZona": "vigoroso",
+      "foraDaSugestao": true
     }
   ]
 }

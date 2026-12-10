@@ -147,7 +147,7 @@ function recommendDay(ctx, { tempoMin, modalidade, extras = [], meta = null }) {
   // "Sem aparelhos": só exercícios que usam o peso do corpo (colchonete é opcional).
   // Os de cardio marcados soSemAparelhos só entram nesse modo.
   const all = [...ctx.data.exercises.values()].filter((e) => !evitarPerfil.has(e.id)
-    && (semAparelhos ? usaSoOCorpo(e) : usableExercise(e, avail) && !e.soSemAparelhos));
+    && (semAparelhos ? usaSoOCorpo(e) : usableExercise(e, avail) && !e.soSemAparelhos && !e.foraDaSugestao));
   const isCardio = (e) => (e.grupos || []).includes('cardio');
   const strengthPool = all.filter((e) => !isCardio(e));
   const cardioPool = semAparelhos ? all.filter((e) => isCardio(e) && e.tipo === 'tempo') : all.filter(isCardio);

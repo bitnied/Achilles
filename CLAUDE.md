@@ -29,6 +29,7 @@ js/
   app.js         Init, roteador (hash), telas Home / Seleção de usuário / Config+Backup
   data.js        Carrega os JSON de data/
   store.js       localStorage + export/import de backup (única camada de dados)
+  cloud.js       Só no artefato do Claude: espelha o store no banco e grava as pastas no app do Mac
   ui.js          Helpers de DOM, modal, toast, som/vibração, formatação
   workout.js     MODO TREINO: séries, check, timers, instruções, cancelar, substituir/±exercício, finalizar
   recommend.js   "Treino do dia": pergunta tempo + modalidade e sugere o treino (histórico + objetivos)
@@ -44,6 +45,7 @@ tools/
   skeleton.py            Esqueleto do boneco com VALIDAÇÃO ANATÔMICA (recusa joelho/cotovelo impossível)
   draw.py                Primitivas SVG (corpo, halteres, banco, máquina, bike, boneco...)
   gen_exercise_svgs.py   Gera assets/exercises/*.svg a partir da tabela de poses (offline, não é build)
+  sync_registros.py      Sync diário 22h (tarefa agendada, Haiku): banco do artefato → Backups/atual/ (ver docs/SYNC.md)
 data/
   exercises.json      Biblioteca (instruções didáticas PT-BR)
   equipment.json      Equipamentos reais (Academia Euroville + pista na rua + bike em casa)
@@ -134,7 +136,13 @@ Limitação assumida: os históricos dos dois celulares **não** sincronizam soz
 3. **Pelo Claude** (aqui ou no Projeto do Claude.ai de `docs/PROMPT-CRIAR-TREINOS.md`): peça o treino,
    salve o JSON em `data/plans/` e atualize o `index.json`.
 
-## Estado atual (2026-10-10) — v1.18
+## Estado atual (2026-12-09) — v1.22
+✅ **Achilles como artefato do Claude** (https://claude.ai/artifact/CE3q4RH9sZxMSLYcUuDgP1): mesmo
+código, com `js/cloud.js` espelhando o `store.js` no banco do artefato (coleção `registros`). Instalado
+como app no Mac, grava `Backups/atual/` sem IA via `tools/sync_registros.py`. Tarefa das 22h (Haiku)
+é reserva. Tudo em `docs/SYNC.md`. Ao mudar o app, republique os arquivos no artefato também.
+
+## Estado anterior (2026-10-10) — v1.18
 ✅ **Treino do dia: "🤸 Sem aparelhos" e "📝 Livre"** (modalidades em `js/recommend.js`).
 - *Sem aparelhos*: `usaSoOCorpo` filtra só `peso_corporal`/`colchonete`; o cardio vem de exercícios
   com `soSemAparelhos: true` (polichinelo, joelho alto, burpee...), que **não** entram nos treinos normais.

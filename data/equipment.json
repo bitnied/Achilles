@@ -190,6 +190,13 @@
       "detalhe": "Sempre disponível",
       "onde": "academia",
       "disponivel": true
+    },
+    {
+      "id": "paredao-tenis",
+      "nome": "Paredão de tênis + raquete",
+      "detalhe": "Treino de tênis sozinho, batendo bola na parede",
+      "onde": "quadra",
+      "disponivel": true
     }
   ],
   "incrementoPadraoKg": 2

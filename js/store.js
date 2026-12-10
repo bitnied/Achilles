@@ -1,6 +1,6 @@
 // store.js — camada de armazenamento (localStorage) + export/import de backup.
-// Este é o ÚNICO módulo que fala com o localStorage. Para trocar por sync em nuvem
-// no futuro (ex.: git/token), basta reimplementar estas funções.
+// Este é o ÚNICO módulo que fala com o localStorage. No artefato do Claude, js/cloud.js
+// escuta as gravações (onChange) e espelha no banco do artefato.
 
 const NS = 'achilles:';
 const K = {
@@ -12,14 +12,36 @@ const K = {
   lastBackup: NS + 'lastBackup',
 };
 
+// Cópia em memória: se o localStorage falhar (aba privada, artefato), o app segue funcionando.
+const mem = new Map();
+const ouvintes = [];
+// cloud.js escuta as gravações para mandar ao banco do artefato.
+export const onChange = (fn) => { ouvintes.push(fn); };
+const avisar = (key, val) => { for (const fn of ouvintes) { try { fn(key, val); } catch (e) { console.error(e); } } };
+
+const getRaw = (key) => {
+  try { const v = localStorage.getItem(key); if (v != null) return v; } catch (_) {}
+  return mem.has(key) ? mem.get(key) : null;
+};
+const setRaw = (key, txt) => {
+  mem.set(key, txt);
+  try { localStorage.setItem(key, txt); return true; }
+  catch (e) { console.warn('localStorage indisponível; usando memória', e); return false; }
+};
 const read = (key, fallback) => {
-  try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); }
-  catch (_) { return fallback; }
+  const v = getRaw(key);
+  if (v == null) return fallback;
+  try { return JSON.parse(v); } catch (_) { return fallback; }
 };
-const write = (key, val) => {
-  try { localStorage.setItem(key, JSON.stringify(val)); return true; }
-  catch (e) { console.error('localStorage cheio ou indisponível', e); return false; }
+const write = (key, val) => { setRaw(key, JSON.stringify(val)); avisar(key, val); return true; };
+const remove = (key) => {
+  mem.delete(key);
+  try { localStorage.removeItem(key); } catch (_) {}
+  avisar(key, null);
 };
+// Grava sem avisar a nuvem (usado ao carregar o que veio dela).
+export const hydrate = (key, val) => { setRaw(key, JSON.stringify(val)); };
+export const peek = (key, fallback) => read(key, fallback);
 
 // ---- Usuário ativo ----
 export const getActiveUser = () => read(K.activeUser, null);
@@ -87,7 +109,7 @@ export function getExerciseSeries(userId, exerciseId) {
 // ---- Sessão em andamento (para retomar) ----
 export const getCurrent = (userId) => read(K.current(userId), null);
 export const setCurrent = (userId, data) => write(K.current(userId), data);
-export const clearCurrent = (userId) => localStorage.removeItem(K.current(userId));
+export const clearCurrent = (userId) => remove(K.current(userId));
 
 // ---- Planos personalizados (criados no app) ----
 export const getCustomPlans = () => read(K.customPlans, []);
@@ -119,25 +141,23 @@ export function setLastWeight(userId, exId, peso) {
 // ---- Perfil de treino: override editável no app (sobrepõe data/perfis.json) ----
 export const getPerfilOverride = (userId) => read(`${NS}perfil:${userId}`, null);
 export const setPerfilOverride = (userId, p) => write(`${NS}perfil:${userId}`, p);
-export const clearPerfilOverride = (userId) => localStorage.removeItem(`${NS}perfil:${userId}`);
+export const clearPerfilOverride = (userId) => remove(`${NS}perfil:${userId}`);
 
 // ---- Backup: export / import de TODOS os dados locais ----
 export function exportAll() {
   const dump = { app: 'achilles', versao: 1, exportadoEm: new Date().toISOString(), dados: {} };
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && key.startsWith(NS)) dump.dados[key] = localStorage.getItem(key);
-  }
+  const chaves = new Set(mem.keys());
+  try { for (let i = 0; i < localStorage.length; i++) chaves.add(localStorage.key(i)); } catch (_) {}
+  for (const key of chaves) if (key && key.startsWith(NS) && !key.startsWith(NS + 'nuvem')) dump.dados[key] = getRaw(key);
   return dump;
 }
 
 export function importAll(dump, { substituir = false } = {}) {
   if (!dump || dump.app !== 'achilles' || !dump.dados) throw new Error('Arquivo de backup inválido.');
   if (substituir) {
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith(NS)) localStorage.removeItem(key);
-    }
+    const chaves = new Set(mem.keys());
+    try { for (let i = 0; i < localStorage.length; i++) chaves.add(localStorage.key(i)); } catch (_) {}
+    for (const key of chaves) if (key && key.startsWith(NS) && !key.startsWith(NS + 'nuvem')) remove(key);
   }
   let historyMerged = false;
   for (const [key, val] of Object.entries(dump.dados)) {
@@ -158,7 +178,7 @@ export function importAll(dump, { substituir = false } = {}) {
       try { incoming = JSON.parse(val); } catch (_) { incoming = null; }
       if (incoming && typeof incoming === 'object') write(key, { ...(read(key, null) || {}), ...incoming });
     } else {
-      try { localStorage.setItem(key, val); } catch (_) {}
+      try { write(key, JSON.parse(val)); } catch (_) { setRaw(key, val); }
     }
   }
   return { historyMerged };
